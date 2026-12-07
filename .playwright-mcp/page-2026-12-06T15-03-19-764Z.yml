@@ -1,0 +1,34 @@
+- generic [ref=f1e4]:
+  - generic [ref=f1e5]:
+    - generic [ref=f1e6]: H
+    - generic [ref=f1e7]:
+      - heading "Hẹn" [level=1] [ref=f1e8]
+      - paragraph [ref=f1e9]: Nhắn tin & gọi nhóm riêng tư
+  - generic [ref=f1e11]:
+    - generic [ref=f1e12]:
+      - text: Giao diện
+      - combobox "Giao diện" [ref=f1e13]:
+        - option "Theo hệ thống" [selected]
+        - option "Sáng"
+        - option "Tối"
+    - generic [ref=f1e14]:
+      - text: Ngôn ngữ
+      - combobox "Ngôn ngữ" [ref=f1e15]:
+        - option "Tiếng Việt" [selected]
+        - option "English"
+  - generic [ref=f1e16]:
+    - generic [ref=f1e17]:
+      - text: Tên đăng nhập hoặc email cũ
+      - textbox "Tên đăng nhập hoặc email cũ" [ref=f1e18]
+    - generic [ref=f1e19]:
+      - text: Mật khẩu
+      - textbox "Mật khẩu" [ref=f1e20]
+    - button "Đăng nhập" [ref=f1e21] [cursor=pointer]
+    - button "Chưa có tài khoản? Đăng ký" [ref=f1e22] [cursor=pointer]
+  - generic [ref=f1e23]:
+    - button "G Tiếp tục với Google" [ref=f1e24] [cursor=pointer]:
+      - generic [ref=f1e25]: G
+      - text: Tiếp tục với Google
+    - button "f Tiếp tục với Facebook" [ref=f1e26] [cursor=pointer]:
+      - generic [ref=f1e27]: f
+      - text: Tiếp tục với Facebook

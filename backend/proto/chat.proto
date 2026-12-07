@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package hen.chat.v1;
+
+// Hợp đồng gRPC dùng chung cho cả frontend (gRPC-Web) và backend (gRPC)
+service ChatService {
+  // Gửi tin nhắn văn bản hoặc ảnh với client_message_id để chống gửi trùng
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+
+  // Tải lịch sử tin nhắn phân trang (before_id) hoặc tải bù sau mất mạng (after_id)
+  rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse);
+
+  // Đánh dấu đã đọc đến last_read_message_id và cập nhật số tin chưa đọc
+  rpc MarkRead(MarkReadRequest) returns (MarkReadResponse);
+}
+
+enum MessageKind {
+  MESSAGE_KIND_UNSPECIFIED = 0;
+  MESSAGE_KIND_TEXT = 1;
+  MESSAGE_KIND_IMAGE = 2;
+  MESSAGE_KIND_SYSTEM = 3;
+}
+
+message ChatMessage {
+  int64 id = 1;
+  string conversation_id = 2;
+  string sender_id = 3;
+  string sender_username = 4;
+  string sender_display_name = 5;
+  string sender_avatar_url = 6;
+  string client_message_id = 7;
+  MessageKind kind = 8;
+  string body = 9;
+  string media_id = 10;
+  string created_at = 11;
+  int64 reply_to_id = 12;
+}
+
+message SendMessageRequest {
+  string conversation_id = 1;
+  string client_message_id = 2;
+  MessageKind kind = 3;
+  string body = 4;
+  string media_id = 5;
+  int64 reply_to_id = 6;
+}
+
+message SendMessageResponse {
+  ChatMessage message = 1;
+  bool deduplicated = 2;
+}
+
+message ListMessagesRequest {
+  string conversation_id = 1;
+  int64 before_id = 2;
+  int64 after_id = 3;
+  int32 limit = 4;
+}
+
+message ListMessagesResponse {
+  repeated ChatMessage messages = 1;
+  bool has_more = 2;
+  int64 last_read_message_id = 3;
+}
+
+message MarkReadRequest {
+  string conversation_id = 1;
+  int64 last_read_message_id = 2;
+}
+
+message MarkReadResponse {
+  string conversation_id = 1;
+  int64 last_read_message_id = 2;
+  int32 unread_count = 3;
+}
