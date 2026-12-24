@@ -35,8 +35,13 @@ function createMessageId(): string {
 function mergeMessagesSorted(existing: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   const byKey = new Map<string, ChatMessage>();
   for (const message of [...existing, ...incoming]) {
-    const key = message.senderId + ":" + (message.clientMessageId || String(message.id));
-    if (message.id > 0 || (byKey.get(key)?.id ?? 0) <= 0) byKey.set(key, message);
+    const key = message.senderId.toLowerCase() + ":" + (message.clientMessageId?.toLowerCase() || message.id);
+    const previous = byKey.get(key);
+    if (message.id > 0 || (previous?.id ?? 0) <= 0) {
+      byKey.set(key, previous?.localStatus === 'sent' && previous.id === message.id
+        ? { ...message, localStatus: 'sent' }
+        : message);
+    }
   }
   return [...byKey.values()].sort((a, b) => {
     if (a.id > 0 && b.id > 0) return a.id - b.id;
@@ -219,7 +224,7 @@ export function App() {
       },
       onRead: ({ conversationId, userId, lastReadMessageId }) => {
         setConversations((current) => current.map((conversation) => conversation.id !== conversationId ? conversation : {
-          ...conversation, members: conversation.members.map((member) => member.id !== userId ? member : {
+          ...conversation, members: conversation.members.map((member) => member.id.toLowerCase() !== userId.toLowerCase() ? member : {
             ...member, lastReadMessageId: Math.max(member.lastReadMessageId ?? 0, lastReadMessageId),
           }),
         }));
@@ -388,6 +393,26 @@ export function App() {
     }
   }
 
+  function confirmSentMessage(conversationId: string, message: ChatMessage) {
+    setMessagesByConv((prev) => ({
+      ...prev,
+      [conversationId]: mergeMessagesSorted(prev[conversationId] ?? [], [{ ...message, localStatus: 'sent' }]),
+    }));
+
+    window.setTimeout(() => {
+      setMessagesByConv((prev) => {
+        const messages = prev[conversationId];
+        if (!messages?.some((entry) => entry.id === message.id && entry.localStatus === 'sent')) return prev;
+        return {
+          ...prev,
+          [conversationId]: messages.map((entry) =>
+            entry.id === message.id ? { ...entry, localStatus: undefined } : entry,
+          ),
+        };
+      });
+    }, 1000);
+  }
+
   async function handleSendText(body: string, retryClientMessageId?: string, replyToId?: number) {
     if (!activeConvId || !user) return;
     const clientMessageId = retryClientMessageId || createMessageId();
@@ -420,10 +445,7 @@ export function App() {
         body,
         replyToId,
       });
-      setMessagesByConv((prev) => ({
-        ...prev,
-        [activeConvId]: mergeMessagesSorted(prev[activeConvId] ?? [], [res.message]),
-      }));
+      confirmSentMessage(activeConvId, res.message);
     } catch (err) {
       setMessagesByConv((prev) => ({
         ...prev,
@@ -446,10 +468,7 @@ export function App() {
       body: '',
       mediaId: uploaded.media.id,
     });
-    setMessagesByConv((prev) => ({
-      ...prev,
-      [activeConvId]: mergeMessagesSorted(prev[activeConvId] ?? [], [res.message]),
-    }));
+    confirmSentMessage(activeConvId, res.message);
   }
 
   async function handleStartCall(callType: 'audio' | 'video') {
@@ -543,7 +562,10 @@ export function App() {
             hasMore={Boolean(hasMoreByConv[activeConversation.id])}
             loadingOlder={loadingOlder}
             onOpenProfile={setProfileId}
-            onBackMobile={() => setActiveConvId(null)}
+            onBackMobile={() => {
+              activeConvIdRef.current = null;
+              setActiveConvId(null);
+            }}
             onLoadOlder={() => void handleLoadOlder()}
             onSendText={handleSendText}
             onSendImage={handleSendImage}

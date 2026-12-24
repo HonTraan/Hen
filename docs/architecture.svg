@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1480" width="1200" height="1480" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#334155"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+<style>
+.t{font-size:14px;fill:#0f172a}
+.s{font-size:12px;fill:#475569}
+.h{font-size:22px;font-weight:700;fill:#0f172a}
+.m{font-size:12.5px;fill:#1e293b;text-anchor:middle}
+.box{fill:#f1f5f9;stroke:#64748b;stroke-width:1.5}
+.fe{fill:#dbeafe;stroke:#2563eb;stroke-width:1.5}
+.be{fill:#dcfce7;stroke:#16a34a;stroke-width:1.5}
+.px{fill:#fef3c7;stroke:#d97706;stroke-width:1.5}
+.db{fill:#fce7f3;stroke:#db2777;stroke-width:1.5}
+.ln{stroke:#334155;stroke-width:1.6;fill:none}
+.lb{stroke:#2563eb;stroke-width:1.6;fill:none}
+.life{stroke:#94a3b8;stroke-width:1.2;stroke-dasharray:5 4}
+.hd{font-size:14px;font-weight:700;text-anchor:middle;fill:#0f172a}
+</style>
+</defs>
+<rect width="1200" height="1480" fill="#ffffff"/>
+
+<!-- ===== 1. KIEN TRUC ===== -->
+<text x="40" y="40" class="h">1. Kiến trúc tổng thể của Hẹn</text>
+<rect x="40" y="70" width="200" height="340" rx="10" class="fe"/>
+<text x="140" y="95" class="hd">Trình duyệt (React)</text>
+<rect x="58" y="115" width="164" height="50" rx="6" class="box"/><text x="140" y="135" class="m">REST</text><text x="140" y="153" class="m">apiClient.ts</text>
+<rect x="58" y="180" width="164" height="50" rx="6" class="box"/><text x="140" y="200" class="m">gRPC-Web</text><text x="140" y="218" class="m">grpcChatClient.ts</text>
+<rect x="58" y="245" width="164" height="50" rx="6" class="box"/><text x="140" y="265" class="m">SSE (EventSource)</text><text x="140" y="283" class="m">sseClient.ts</text>
+<rect x="58" y="310" width="164" height="50" rx="6" class="box"/><text x="140" y="330" class="m">LiveKit client</text><text x="140" y="348" class="m">CallOverlay.tsx</text>
+
+<rect x="390" y="110" width="170" height="210" rx="10" class="px"/>
+<text x="475" y="140" class="hd">Envoy :8080</text>
+<text x="475" y="165" class="m">prod / staging</text>
+<text x="475" y="195" class="m">filter grpc_web</text>
+<text x="475" y="220" class="m">/hen.chat.v1.ChatService/</text>
+<text x="475" y="245" class="m">/api/events (timeout 0)</text>
+<text x="475" y="270" class="m">/api/*   /  (Vite :5173)</text>
+
+<rect x="700" y="90" width="220" height="170" rx="10" class="be"/>
+<text x="810" y="118" class="hd">Express :4000</text>
+<text x="810" y="146" class="m">routes/apiRoutes.ts (REST)</text>
+<text x="810" y="170" class="m">GET /api/events (SSE)</text>
+<text x="810" y="194" class="m">cầu nối gRPC-Web (dev)</text>
+<text x="810" y="218" class="m">requireAuth: cookie phiên</text>
+
+<rect x="700" y="290" width="220" height="80" rx="10" class="be"/>
+<text x="810" y="318" class="hd">gRPC server</text>
+<text x="810" y="342" class="m">127.0.0.1:9090 (HTTP/2)</text>
+
+<rect x="980" y="90" width="190" height="280" rx="10" class="be"/>
+<text x="1075" y="118" class="hd">Services</text>
+<text x="1075" y="150" class="m">chatService</text>
+<text x="1075" y="180" class="m">conversationService</text>
+<text x="1075" y="210" class="m">callService</text>
+<text x="1075" y="240" class="m">sessionService</text>
+<text x="1075" y="270" class="m">mediaService</text>
+<text x="1075" y="300" class="m">notificationService</text>
+<text x="1075" y="335" class="m" font-weight="700">sseHub</text>
+
+<rect x="700" y="430" width="220" height="60" rx="10" class="db"/><text x="810" y="466" class="hd">Cơ sở dữ liệu</text>
+<rect x="980" y="430" width="190" height="60" rx="10" class="db"/><text x="1075" y="456" class="hd">Redis</text><text x="1075" y="476" class="m">Pub/Sub + rate limit</text>
+<rect x="390" y="430" width="170" height="60" rx="10" class="px"/><text x="475" y="466" class="hd">Máy chủ LiveKit</text>
+
+<line x1="222" y1="140" x2="390" y2="140" class="ln" marker-end="url(#a)"/>
+<line x1="222" y1="205" x2="390" y2="205" class="ln" marker-end="url(#a)"/>
+<line x1="222" y1="270" x2="390" y2="270" class="ln" marker-end="url(#a)"/>
+<line x1="222" y1="335" x2="390" y2="450" class="lb" marker-end="url(#b)" stroke-dasharray="6 4"/>
+<text x="300" y="132" class="s" text-anchor="middle">HTTP</text>
+<text x="300" y="197" class="s" text-anchor="middle">POST gRPC-Web</text>
+<text x="300" y="262" class="s" text-anchor="middle">GET text/event-stream</text>
+<text x="250" y="405" class="s">media WebRTC (token do BE cấp)</text>
+
+<line x1="560" y1="150" x2="700" y2="150" class="ln" marker-end="url(#a)"/>
+<text x="630" y="142" class="s" text-anchor="middle">REST + SSE</text>
+<line x1="560" y1="250" x2="700" y2="325" class="ln" marker-end="url(#a)"/>
+<text x="620" y="272" class="s" text-anchor="middle">gRPC (đổi từ gRPC-Web)</text>
+<line x1="920" y1="150" x2="980" y2="150" class="ln" marker-end="url(#a)"/>
+<line x1="920" y1="330" x2="980" y2="330" class="ln" marker-end="url(#a)"/>
+<line x1="1075" y1="370" x2="1075" y2="430" class="ln" marker-start="url(#a)" marker-end="url(#a)"/>
+<line x1="1000" y1="370" x2="900" y2="430" class="ln" marker-end="url(#a)"/>
+<text x="1086" y="405" class="s">publish / subscribe</text>
+
+<text x="40" y="445" class="s">Dev (Vite): trình duyệt gọi Vite :5173, Vite chuyển sang Express :4000, và middleware gRPC-Web gọi thẳng chatService.</text>
+<text x="40" y="465" class="s">(Cấu hình proxy trong vite.config chưa được đọc, đây là suy ra từ README.)</text>
+
+<!-- ===== 2. SSE ===== -->
+<text x="40" y="560" class="h">2. Luồng SSE (GET /api/events)</text>
+<rect x="30" y="580" width="140" height="34" rx="6" class="fe"/><text x="100" y="602" class="hd">Trình duyệt</text>
+<rect x="330" y="580" width="140" height="34" rx="6" class="be"/><text x="400" y="602" class="hd">Express</text>
+<rect x="630" y="580" width="140" height="34" rx="6" class="be"/><text x="700" y="602" class="hd">SseHub</text>
+<rect x="930" y="580" width="140" height="34" rx="6" class="db"/><text x="1000" y="602" class="hd">Redis Pub/Sub</text>
+<line x1="100" y1="614" x2="100" y2="1010" class="life"/>
+<line x1="400" y1="614" x2="400" y2="1010" class="life"/>
+<line x1="700" y1="614" x2="700" y2="1010" class="life"/>
+<line x1="1000" y1="614" x2="1000" y2="1010" class="life"/>
+
+<line x1="100" y1="670" x2="400" y2="670" class="ln" marker-end="url(#a)"/>
+<text x="250" y="662" class="m">1. new EventSource('/api/events') + cookie</text>
+<line x1="400" y1="715" x2="700" y2="715" class="ln" marker-end="url(#a)"/>
+<text x="550" y="707" class="m">2. requireAuth, đặt header SSE, registerClient()</text>
+<line x1="700" y1="760" x2="100" y2="760" class="lb" marker-end="url(#b)"/>
+<text x="400" y="752" class="m">3. event: connected {userId, sessionId, serverTime}</text>
+
+<path d="M700,805 h50 v28 h-50" class="ln" marker-end="url(#a)"/>
+<text x="760" y="815" class="s">4. emitToUsers():</text><text x="760" y="831" class="s">ghi bảng notifications</text>
+<line x1="700" y1="860" x2="1000" y2="860" class="ln" marker-end="url(#a)"/>
+<text x="850" y="852" class="m">5. bus.publish({targetUserIds, event, data})</text>
+<line x1="1000" y1="900" x2="700" y2="900" class="ln" marker-end="url(#a)"/>
+<text x="850" y="892" class="m">6. subscribe → deliverLocally()</text>
+<line x1="700" y1="945" x2="100" y2="945" class="lb" marker-end="url(#b)"/>
+<text x="400" y="937" class="m">7. event: message.new / conversation.read / call.incoming ...</text>
+<line x1="700" y1="985" x2="100" y2="985" class="lb" marker-end="url(#b)" stroke-dasharray="6 4"/>
+<text x="400" y="977" class="m">8. mỗi 20 giây: ping, hoặc session.revoked khi hết phiên</text>
+
+<!-- ===== 3. GRPC-WEB ===== -->
+<text x="40" y="1060" class="h">3. Luồng gRPC-Web qua Envoy (ví dụ SendMessage)</text>
+<rect x="30" y="1080" width="140" height="34" rx="6" class="fe"/><text x="100" y="1102" class="hd">Trình duyệt</text>
+<rect x="330" y="1080" width="140" height="34" rx="6" class="px"/><text x="400" y="1102" class="hd">Envoy :8080</text>
+<rect x="630" y="1080" width="140" height="34" rx="6" class="be"/><text x="700" y="1102" class="hd">gRPC :9090</text>
+<rect x="930" y="1080" width="140" height="34" rx="6" class="be"/><text x="1000" y="1102" class="hd">chatService</text>
+<line x1="100" y1="1114" x2="100" y2="1440" class="life"/>
+<line x1="400" y1="1114" x2="400" y2="1440" class="life"/>
+<line x1="700" y1="1114" x2="700" y2="1440" class="life"/>
+<line x1="1000" y1="1114" x2="1000" y2="1440" class="life"/>
+
+<path d="M100,1150 h-60 v26 h60" class="ln" marker-end="url(#a)"/>
+<text x="110" y="1160" class="s">1. encode protobuf + khung 5 byte (0x00 + độ dài)</text>
+<line x1="100" y1="1215" x2="400" y2="1215" class="ln" marker-end="url(#a)"/>
+<text x="250" y="1207" class="m">2. POST /hen.chat.v1.ChatService/SendMessage</text>
+<text x="250" y="1232" class="s" text-anchor="middle">application/grpc-web+proto, cookie</text>
+<line x1="400" y1="1270" x2="700" y2="1270" class="ln" marker-end="url(#a)"/>
+<text x="550" y="1262" class="m">3. grpc_web filter → application/grpc (HTTP/2)</text>
+<path d="M700,1300 h50 v26 h-50" class="ln" marker-end="url(#a)"/>
+<text x="760" y="1316" class="s">4. xác thực cookie → verifyRawToken</text>
+<line x1="700" y1="1355" x2="1000" y2="1355" class="ln" marker-end="url(#a)"/>
+<text x="850" y="1347" class="m">5. sendMessage() → lưu DB, phát SSE</text>
+<line x1="1000" y1="1385" x2="700" y2="1385" class="lb" marker-end="url(#b)"/>
+<text x="850" y="1377" class="m">6. message + deduplicated</text>
+<line x1="700" y1="1410" x2="400" y2="1410" class="lb" marker-end="url(#b)"/>
+<line x1="400" y1="1428" x2="100" y2="1428" class="lb" marker-end="url(#b)"/>
+<text x="250" y="1420" class="s" text-anchor="middle">7. khung dữ liệu 0x00 + trailer 0x80 (grpc-status)</text>
+<text x="40" y="1462" class="s">Dev: bước 3-6 do middleware Express thực hiện và gọi thẳng chatService, không qua :9090. Mọi phản hồi là HTTP 200, trạng thái thật nằm ở trailer.</text>
+</svg>

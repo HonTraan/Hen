@@ -346,13 +346,13 @@ export function ChatThread({
         )}
 
         {messages.map((m) => {
-          const isMine = m.senderId === currentUser.id;
+          const isMine = m.senderId.toLowerCase() === currentUser.id.toLowerCase();
           const readers = isMine && m.id > 0 ? conversation.members.filter(
-            (member) => member.id !== currentUser.id && (member.lastReadMessageId ?? 0) >= m.id,
+            (member) => member.id.toLowerCase() !== currentUser.id.toLowerCase() && (member.lastReadMessageId ?? 0) >= m.id,
           ) : [];
           return (
             <div
-              key={m.clientMessageId || m.id}
+              key={`${m.senderId.toLowerCase()}:${m.clientMessageId?.toLowerCase() || m.id}`}
               className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
             >
               {!isMine && conversation.kind === 'group' && (
@@ -403,7 +403,7 @@ export function ChatThread({
               <div className="flex items-center gap-2 mt-0.5 px-1">
                 {isMine && m.id > 0 && (
                   <span className={readers.length ? "text-xs text-hen-700" : "text-xs text-slate-500"} title={readers.map((member) => member.displayName).join(", ")}>
-                    {readers.length ? (conversation.kind === "group" ? t("Đã xem · ") + readers.length : t("Đã xem")) : t("Đã gửi · Chưa xem")}
+                    {readers.length ? (conversation.kind === "group" ? t("Đã xem · ") + readers.length : t("Đã xem")) : t(m.localStatus === "sent" ? "Đã gửi" : "Chưa xem")}
                   </span>
                 )}
                 {m.localStatus === "sending" && <span className="text-xs text-slate-500">{t("Đang gửi…")}</span>}

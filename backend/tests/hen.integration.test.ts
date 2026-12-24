@@ -212,6 +212,14 @@ describe('Hẹn backend integration on PostgreSQL (PGlite)', () => {
       .send({ idToken: 'tok:u1:google:An:an@hen.test' });
     expect(badOrigin.status).toBe(403);
 
+    const invalidToken = await request(app)
+      .post('/api/session')
+      .set('Origin', 'https://hen.test')
+      .send({ idToken: 'invalid-token' });
+    expect(invalidToken.status).toBe(401);
+    expect(invalidToken.body.error).toBe('INVALID_FIREBASE_TOKEN');
+    expect(invalidToken.headers['set-cookie']).toBeUndefined();
+
     const agentAn = request.agent(app);
     const okGoogle = await agentAn
       .post('/api/session')
