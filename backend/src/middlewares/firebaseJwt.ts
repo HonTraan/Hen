@@ -21,7 +21,7 @@ export function createFirebaseJwtMiddleware(verifier: FirebaseTokenVerifier, met
         throw new AppError(
           401,
           'INVALID_FIREBASE_TOKEN',
-          err instanceof Error ? err.message : 'Token ??ng nh?p kh?ng h?p l?.',
+          err instanceof Error ? err.message : 'Token đăng nhập không hợp lệ.',
         );
       });
       res.locals.firebaseLogin = { identity, contactEmail };
