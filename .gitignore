@@ -6,3 +6,5 @@ backups/
 .env.local
 *.log
 .DS_Store
+.playwright-mcp/
+*.tsbuildinfo
