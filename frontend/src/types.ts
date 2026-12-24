@@ -59,7 +59,7 @@ export interface ChatMessage {
   mediaId: string | null;
   replyToId?: number;
   createdAt: string;
-  localStatus?: 'sending' | 'failed';
+  localStatus?: 'sending' | 'sent' | 'failed';
 }
 
 export interface IncomingCallEvent {

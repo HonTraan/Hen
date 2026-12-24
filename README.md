@@ -87,6 +87,19 @@ Trên staging HTTPS:
 
 Bật Email/Password trong Firebase Authentication để dùng đăng ký và đăng nhập bằng tên đăng nhập. Khi đăng ký, nhập lại mật khẩu và có thể thêm email liên hệ. Tài khoản email cũ vẫn dùng email để đăng nhập. Tài khoản mới có thể đăng ký ngay. Để thêm bạn, mở mục mã mời trong danh sách hội thoại, tạo mã và gửi cho bạn bè. Người nhận đăng nhập rồi nhập mã để mở cuộc trò chuyện riêng. Mã chỉ dành cho một người nhận và hết hạn sau 14 ngày theo mặc định.
 
+## Trạng thái tin nhắn
+
+| Trạng thái | Khi nào hiển thị |
+| --- | --- |
+| Đang gửi… | React hiển thị tin nhắn văn bản tạm thời trong lúc chờ phản hồi từ `SendMessage`. |
+| Đã gửi | Server lưu tin nhắn và xác nhận qua gRPC-Web. Nhãn này hiển thị khoảng một giây. |
+| Chưa xem | Đã hết thời gian hiển thị “Đã gửi” và chưa có người nhận nào xác nhận đã đọc đến tin đó. |
+| Đã xem | Ít nhất một người nhận đã đọc đến tin đó. Với chat nhóm, giao diện hiển thị thêm số người đã xem. |
+
+[App.tsx](frontend/src/App.tsx) gộp tin nhắn tạm, phản hồi gRPC-Web và sự kiện SSE `message.new` bằng cặp `senderId` và `clientMessageId`. Khóa so sánh không phân biệt hoa thường, giúp giữ một bong bóng dù sự kiện SSE đến trước hay sau phản hồi gửi.
+
+Khi người nhận mở hội thoại trong tab đang hiển thị, frontend gọi gRPC-Web `MarkRead` với ID tin nhắn mới nhất đã tải. [ChatService](backend/src/chat/chatService.ts) lưu mốc đọc rồi phát sự kiện SSE `conversation.read`. [ChatThread.tsx](frontend/src/chat/ChatThread.tsx) hiển thị “Đã xem” khi mốc đọc của người nhận lớn hơn hoặc bằng ID tin nhắn. Nếu xác nhận đọc đến trong lúc đang hiện “Đã gửi”, giao diện hiện “Đã xem” ngay.
+
 ## Tìm kiếm, mời nhóm và cuộc gọi
 
 Nút **Tải tin cũ hơn** mở rộng lịch sử tại vị trí đang đọc. Nếu tải thất bại, ứng dụng hiện thông báo và bạn có thể bấm lại. Ô soạn tin được đặt lại khi chuyển sang cuộc trò chuyện khác.

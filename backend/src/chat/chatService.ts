@@ -1,4 +1,4 @@
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 import { logger, type AppMetrics } from '../config/logger.js';
 import type { DbAdapter } from '../db/types.js';
 import type { SseHub } from '../realtime/sseHub.js';
@@ -25,6 +25,51 @@ export interface ChatMessageDto {
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export class ChatService {
+  async notifyTyping(user: { id: string; displayName: string }, conversationId: string) {
+    await this.conversationService.requireActiveMember(conversationId, user.id);
+    const limit = await this.bus.consumeRateLimit("typing:" + user.id + ":" + conversationId, 1, 2);
+    if (limit.allowed) {
+      const members = await this.conversationService.getActiveMemberIds(conversationId);
+      await this.sseHub.emitToUsers(members.filter((id) => id !== user.id), "conversation.typing", { conversationId, name: user.displayName });
+    }
+  }
+  async getQuote(userId: string, id: string, messageId: number) {
+    await this.conversationService.requireActiveMember(id, userId);
+    const { rows: [quote] } = await this.db.query(
+      "SELECT u.display_name AS \"senderDisplayName\", m.body, m.kind " +
+      "FROM messages m JOIN users u ON u.id = m.sender_id WHERE m.conversation_id = $1 AND m.id = $2", [id, messageId],
+    );
+    if (!quote) throw new AppError(404, "MESSAGE_NOT_FOUND", "Không tìm thấy tin nhắn gốc.");
+    return quote;
+  }
+  async listReactions(userId: string, id: string, first: number, last: number) {
+    await this.conversationService.requireActiveMember(id, userId);
+    const { rows } = await this.db.query(
+      (this.db.dialect === 'sqlserver'
+        ? `SELECT r.message_id AS "messageId", r.emoji, COUNT(*) AS count, CAST(MAX(CASE WHEN r.user_id = $4 THEN 1 ELSE 0 END) AS bit) AS mine FROM messages m JOIN message_reactions r ON r.message_id = m.id WHERE m.conversation_id = $1 AND m.id BETWEEN $2 AND $3 GROUP BY r.message_id, r.emoji`
+        : "SELECT r.message_id AS \"messageId\", r.emoji, COUNT(*)::int AS count, bool_or(r.user_id = $4) AS mine " +
+      "FROM messages m JOIN message_reactions r ON r.message_id = m.id " +
+      "WHERE m.conversation_id = $1 AND m.id BETWEEN $2 AND $3 GROUP BY r.message_id, r.emoji"),
+      [id, first, last, userId],
+    );
+    return rows.map((row) => ({ ...row, messageId: Number(row.messageId) }));
+  }
+  async setReaction(userId: string, id: string, messageId: number, emoji: string, active: boolean) {
+    await this.conversationService.requireActiveMember(id, userId);
+    const result = active
+      ? await this.db.query((this.db.dialect === 'sqlserver'
+                         ? `INSERT INTO message_reactions (message_id, user_id, emoji)
+                           SELECT id, $3, $4 FROM messages WHERE id = $2 AND conversation_id = $1
+                           AND NOT EXISTS (SELECT 1 FROM message_reactions WITH (UPDLOCK, HOLDLOCK)
+                           WHERE message_id = $2 AND user_id = $3 AND emoji = $4)`
+                         : "INSERT INTO message_reactions (message_id, user_id, emoji) SELECT id, $3, $4 FROM messages WHERE id = $2 AND conversation_id = $1 ON CONFLICT DO NOTHING"), [id, messageId, userId, emoji])
+      : await this.db.query((this.db.dialect === 'sqlserver'
+                         ? `DELETE r FROM message_reactions r JOIN messages m ON m.id = r.message_id
+                           WHERE m.id = $2 AND m.conversation_id = $1 AND r.user_id = $3 AND r.emoji = $4`
+                         : "DELETE FROM message_reactions r USING messages m WHERE r.message_id = m.id AND m.id = $2 AND m.conversation_id = $1 AND r.user_id = $3 AND r.emoji = $4"), [id, messageId, userId, emoji]);
+    if (result.rowCount) await this.sseHub.emitToUsers(await this.conversationService.getActiveMemberIds(id), "message.reaction", { conversationId: id });
+  }
+
   constructor(
     private readonly db: DbAdapter,
     private readonly bus: EventAndRateBus,

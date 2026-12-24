@@ -1,16 +1,7 @@
 import type { DbAdapter } from '../db/types.js';
-import type { FirebaseTokenVerifier } from './firebaseAuth.js';
+import { AppError } from '../errors/appError.js';
+import type { VerifiedFirebaseIdentity } from './firebaseAuth.js';
 import { SessionService, type AuthUser } from './sessionService.js';
-
-export class AppError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 export interface UserProfileDto {
   id: string;
@@ -24,12 +15,11 @@ export interface UserProfileDto {
 export class AuthInviteService {
   constructor(
     private readonly db: DbAdapter,
-    private readonly verifier: FirebaseTokenVerifier,
     private readonly sessionService: SessionService,
   ) {}
 
-  async loginWithFirebase(params: {
-    idToken: string;
+  async loginWithVerifiedIdentity(params: {
+    identity: VerifiedFirebaseIdentity;
     contactEmail?: string;
     userAgent?: string;
     ipAddress?: string | null;
@@ -40,17 +30,7 @@ export class AuthInviteService {
     sessionId: string;
     expiresAt: Date;
   }> {
-    let identity;
-    try {
-      identity = await this.verifier.verifyIdToken(params.idToken);
-    } catch (err) {
-      throw new AppError(
-        401,
-        'INVALID_FIREBASE_TOKEN',
-        err instanceof Error ? err.message : 'Token đăng nhập không hợp lệ.',
-      );
-    }
-
+    const { identity } = params;
     const usernameLogin = identity.provider === "password" && /^[a-z0-9_]{3,30}@accounts\.hen\.invalid$/.test(identity.email ?? "");
     const { user, isNewUser } = await this.db.withTransaction(async (tx) => {
       const existing = await tx.query<{

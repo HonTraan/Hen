@@ -1,5 +1,5 @@
 import { AccessToken, RoomServiceClient, TwirpError } from 'livekit-server-sdk';
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 import type { ConversationService } from '../chat/conversationService.js';
 import type { AppConfig } from '../config/env.js';
 import { logger, type AppMetrics } from '../config/logger.js';
@@ -96,6 +96,18 @@ export class SdkLiveKitGateway implements LiveKitGateway {
 }
 
 export class CallService {
+  async listHistory(userId: string, id: string) {
+    await this.conversationService.requireActiveMember(id, userId);
+    const { rows } = await this.db.query(
+      (this.db.dialect === 'sqlserver'
+        ? `SELECT TOP (30) c.id, c.call_type AS type, c.status, c.started_at AS "startedAt", c.ended_at AS "endedAt", u.display_name AS caller FROM calls c JOIN users u ON u.id = c.initiated_by WHERE c.conversation_id = $1 ORDER BY c.created_at DESC`
+        : "SELECT c.id, c.call_type AS type, c.status, c.started_at AS \"startedAt\", c.ended_at AS \"endedAt\", u.display_name AS caller " +
+      "FROM calls c JOIN users u ON u.id = c.initiated_by WHERE c.conversation_id = $1 ORDER BY c.created_at DESC LIMIT 30"),
+      [id],
+    );
+    return rows;
+  }
+
   private readonly ringTimers = new Map<string, NodeJS.Timeout>();
   private sweepInterval: NodeJS.Timeout | null = null;
   private sweepRunning = false;

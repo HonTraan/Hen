@@ -7,7 +7,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import type { FirebaseTokenVerifier, VerifiedFirebaseIdentity } from '../src/auth/firebaseAuth.js';
-import { AppError } from '../src/auth/authInviteService.js';
+import { AppError } from '../src/errors/appError.js';
 import { SdkLiveKitGateway, type CallService, type LiveKitGateway } from '../src/calls/callService.js';
 import { loadConfig } from '../src/config/env.js';
 import { AppMetrics, logger } from '../src/config/logger.js';
@@ -211,6 +211,14 @@ describe('Hẹn backend integration on PostgreSQL (PGlite)', () => {
       .set('Origin', 'https://evil.example')
       .send({ idToken: 'tok:u1:google:An:an@hen.test' });
     expect(badOrigin.status).toBe(403);
+
+    const invalidToken = await request(app)
+      .post('/api/session')
+      .set('Origin', 'https://hen.test')
+      .send({ idToken: 'invalid-token' });
+    expect(invalidToken.status).toBe(401);
+    expect(invalidToken.body.error).toBe('INVALID_FIREBASE_TOKEN');
+    expect(invalidToken.headers['set-cookie']).toBeUndefined();
 
     const agentAn = request.agent(app);
     const okGoogle = await agentAn

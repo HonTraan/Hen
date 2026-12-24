@@ -2,7 +2,7 @@ import * as grpc from '@grpc/grpc-js';
 import * as protoLoader from '@grpc/proto-loader';
 import type { NextFunction, Request, Response } from 'express';
 import path from 'node:path';
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 import {
   parseCookieHeader,
   SESSION_COOKIE_NAME,
