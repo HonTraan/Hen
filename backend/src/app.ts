@@ -1,7 +1,7 @@
 import cookieParser from 'cookie-parser';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { AppError, AuthInviteService } from './auth/authInviteService.js';
+import { AuthInviteService } from './auth/authInviteService.js';
 import type { FirebaseTokenVerifier } from './auth/firebaseAuth.js';
 import { SessionService } from './auth/sessionService.js';
 import { CallService, type LiveKitGateway } from './calls/callService.js';
@@ -11,6 +11,7 @@ import { MediaService } from './chat/mediaService.js';
 import type { AppConfig } from './config/env.js';
 import { logger, type AppMetrics } from './config/logger.js';
 import type { DbAdapter } from './db/types.js';
+import { AppError } from './errors/appError.js';
 import { createGrpcWebExpressMiddleware } from './grpc/chatGrpc.js';
 import { SseHub } from './realtime/sseHub.js';
 import type { EventAndRateBus } from './redis/bus.js';

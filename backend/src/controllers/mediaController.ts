@@ -5,7 +5,7 @@ import type { AppMetrics } from '../config/logger.js';
 import type { EventAndRateBus } from '../redis/bus.js';
 import type { MediaService } from '../chat/mediaService.js';
 import type { AuthenticatedRequest } from '../auth/sessionService.js';
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 
 export function createMediaController({
   config,

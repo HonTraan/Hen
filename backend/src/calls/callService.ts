@@ -1,5 +1,5 @@
 import { AccessToken, RoomServiceClient, TwirpError } from 'livekit-server-sdk';
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 import type { ConversationService } from '../chat/conversationService.js';
 import type { AppConfig } from '../config/env.js';
 import { logger, type AppMetrics } from '../config/logger.js';

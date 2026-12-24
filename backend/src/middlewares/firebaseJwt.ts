@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { z } from 'zod';
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 import type { FirebaseTokenVerifier, VerifiedFirebaseIdentity } from '../auth/firebaseAuth.js';
 import { logger, type AppMetrics } from '../config/logger.js';
 

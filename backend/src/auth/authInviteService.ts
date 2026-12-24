@@ -1,16 +1,7 @@
 import type { DbAdapter } from '../db/types.js';
+import { AppError } from '../errors/appError.js';
 import type { VerifiedFirebaseIdentity } from './firebaseAuth.js';
 import { SessionService, type AuthUser } from './sessionService.js';
-
-export class AppError extends Error {
-  constructor(
-    public readonly statusCode: number,
-    public readonly code: string,
-    message: string,
-  ) {
-    super(message);
-  }
-}
 
 export interface UserProfileDto {
   id: string;

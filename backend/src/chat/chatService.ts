@@ -1,4 +1,4 @@
-import { AppError } from '../auth/authInviteService.js';
+import { AppError } from '../errors/appError.js';
 import { logger, type AppMetrics } from '../config/logger.js';
 import type { DbAdapter } from '../db/types.js';
 import type { SseHub } from '../realtime/sseHub.js';
